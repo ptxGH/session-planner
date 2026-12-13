@@ -98,17 +98,14 @@ def validate(state):
             identify(c)
             title(c["name"])
             day(c["exam"])
-            integer(c["minutes"], 1, 1440)
-            integer(c["risk"], 0, 100)
-            if c["start"] or c["end"]:
-                day(c["start"])
-                day(c["end"])
-                require(c["exam"] <= c["start"] <= c["end"])
+            if c.get("retake"):
+                day(c["retake"])
+                require(c["exam"] <= date.today().isoformat() and c["exam"] < c["retake"])
             require(isinstance(c["tickets"], list))
             for t in c["tickets"]:
                 identify(t)
                 title(t["text"])
-                integer(t["minutes"], 1, 1440)
+                require(type(t.get("reviewed", False)) is bool)
                 require(type(t["done"]) is bool)
 
 

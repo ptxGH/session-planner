@@ -61,21 +61,35 @@ function render(){
  const ss=state.sessions.filter(x=>x.year===y.year);
  return '<div class="group row spread">'+academicLabel(y.year)+btn('yearEdit',ss.length+' / '+y.periods+' '+tr('периодов', 'periods'),y.year,'link')+'</div><div class="stack">'+ss.map(x=>btn('selectS',x.name,x.id,'nav '+(sid===x.id?'active':''))).join('')+(ss.length<y.periods?btn('session',tr('+ Сессия', '+ Session'),y.year,'nav'):'')+'</div>'}).join('');
  if(!s){$('view').innerHTML='<h1>'+tr('План подготовки', 'Study plan')+'</h1><p class="empty">'+(state.years.length?tr('Добавьте сессию в нужный учебный год.', 'Add a session to the appropriate academic year.'):tr('Выберите учебный год и укажите, сколько сессий запланировано.', 'Choose an academic year and set the number of planned sessions.'))+'</p>'+(!state.years.length?btn('year',tr('Добавить учебный год', 'Add academic year'),'','primary'):'');return}
- const all=s.courses.flatMap(x=>x.tickets),total=sum(all,t=>t.done?0:t.minutes);
- $('view').innerHTML='<h1>'+esc(s.name)+'</h1><div class="hint">'+academicLabel(s.year)+' '+tr('учебный год', 'academic year')+' · '+(s.start?dateLabel(s.start)+' — '+dateLabel(s.end):tr('Даты пока не указаны', 'Dates not set'))+' · '+btn('sessionEdit',tr('Изменить сессию', 'Edit session'),'','link')+'</div><div class="stats">'+stat(all.filter(t=>t.done).length+' / '+all.length,tr('Билетов пройдено', 'Tickets completed'))+stat(time(total),tr('Осталось по сессии', 'Study time remaining'))+stat(s.courses.length,tr('Курсов в сессии', 'Courses in session'))+'</div><div class="row spread"><h2>'+tr('Курсы', 'Courses')+'</h2>'+btn('course',tr('+ Курс', '+ Course'))+'</div><div class="row">'+s.courses.map(x=>btn('selectC',x.name,x.id,x.id===cid?'active':'')).join('')+'</div>'+
- (c?courseView(c):'<p class="empty">'+tr('Добавьте курс, дату экзамена и оценку времени на билет.', 'Add a course, an exam date and an estimated study time per ticket.')+'</p>');
+ const all=s.courses.flatMap(x=>x.tickets),total=sum(s.courses,remaining);
+ $('view').innerHTML='<h1>'+esc(s.name)+'</h1><div class="hint">'+academicLabel(s.year)+' '+tr('учебный год', 'academic year')+' · '+(s.start?dateLabel(s.start)+' — '+dateLabel(s.end):tr('Даты пока не указаны', 'Dates not set'))+' · '+btn('sessionEdit',tr('Изменить сессию', 'Edit session'),'','link')+'</div><div class="stats">'+stat(sum(s.courses,x=>x.tickets.filter(t=>completed(x,t)).length)+' / '+all.length,tr('Билетов пройдено', 'Tickets completed'))+stat(time(total),tr('Осталось по сессии', 'Study time remaining'))+stat(s.courses.length,tr('Курсов в сессии', 'Courses in session'))+'</div><div class="row spread"><h2>'+tr('Курсы', 'Courses')+'</h2>'+btn('course',tr('+ Курс', '+ Course'))+'</div><div class="row">'+s.courses.map(x=>btn('selectC',x.name,x.id,x.id===cid?'active':'')).join('')+'</div>'+
+ (c?courseView(c):'<p class="empty">'+tr('Добавьте курс и дату экзамена.', 'Add a course and its exam date.')+'</p>');
  if(c)drawTickets()
 }
 function stat(v,label){return '<div class="stat"><b>'+v+'</b><small>'+label+'</small></div>'}
+function estimateMinutes(text){
+ const body=text.replace(/^\s*(?:(?:экзаменационный\s+)?билет|(?:exam\s+)?ticket)\s*[№#]?\s*\d+\s*[:.\-–—]?/i,'').trim();
+ const questions=body.split(/\n+|\?+/).filter(part=>part.trim()).length||1;
+ const words=body.match(/[\p{L}\p{N}]+/gu)?.length||0;
+ return 5*Math.ceil((8*Math.min(questions,5)+words/12)/5);
+}
+function completed(course,ticket){return course.retake?ticket.reviewed===true:ticket.done}
+function remaining(course){return sum(course.tickets,t=>completed(course,t)?0:estimateMinutes(t.text))}
+function retakeControls(c){
+ if(c.exam>localDate())return '';
+ const action=c.retake?tr('Изменить пересдачу','Edit retake'):tr('Добавить пересдачу','Add retake');
+ const info=c.retake?tr('Экзамен','Exam')+' '+dateLabel(c.exam)+' · '+tr('Пройдено к экзамену','Completed for the original exam')+': '+c.tickets.filter(t=>t.done).length+'/'+c.tickets.length:'';
+ return '<div class="row"><small>'+info+'</small>'+btn('retake',action)+'</div>';
+}
 function courseView(c){
- const rem=sum(c.tickets,t=>t.done?0:t.minutes), full=sum(c.tickets,t=>t.minutes), done=c.tickets.filter(t=>t.done).length;
- const days=Math.round((stamp(c.exam)-stamp(localDate()))/86400000);
- const pace=!rem?'':days>0?' · '+tr('По', 'Study')+' '+time(Math.ceil(rem/days))+' '+tr('в день до экзамена', 'per day until the exam'):days===0?' · '+tr('Экзамен сегодня', 'Exam today'):' · '+tr('Дата экзамена прошла', 'Exam date has passed');
- return '<article class="panel"><div class="row spread"><h2>'+esc(c.name)+'</h2>'+btn('courseEdit',tr('Настройки курса', 'Course settings'))+'</div><p>'+tr('Экзамен', 'Exam')+' '+dateLabel(c.exam)+' · '+tr('Осталось', 'Remaining')+' '+time(rem)+pace+'</p><progress value="'+done+'" max="'+(c.tickets.length||1)+'"></progress><details><summary>'+tr('План на пересдачу', 'Retake plan')+' · '+c.risk+'%</summary><p>'+tr('Период', 'Period')+': '+(c.start?dateLabel(c.start)+' — '+dateLabel(c.end):tr('не задан', 'not set'))+'. '+tr('При одном полном повторении потребуется', 'Time for one full review:')+' '+time(full)+'. '+tr('Средний резерв с учётом вероятности', 'Probability-weighted reserve')+': '+time(Math.round(full*c.risk/100))+'.</p></details><div class="tools">'+btn('ticket',tr('+ Билет', '+ Ticket'),'','primary')+btn('import',tr('Импорт PDF / DOCX', 'Import PDF / DOCX'))+'</div><div class="tools"><input type="search" id="search" aria-label="'+tr('Поиск по билетам', 'Search tickets')+'" placeholder="'+tr('Поиск по билетам', 'Search tickets')+'" value="'+esc(query)+'"><select id="filter" aria-label="'+tr('Статус билета', 'Ticket status')+'">'+[['all',tr('Все билеты', 'All tickets')],['open',tr('К изучению', 'To study')],['done',tr('Пройдены', 'Completed')]].map(([v,t])=>'<option value="'+v+'" '+(v===filter?'selected':'')+'>'+t+'</option>').join('')+'</select></div><div id="tickets"></div></article>'
+ const rem=remaining(c),done=c.tickets.filter(t=>completed(c,t)).length;
+ const days=Math.round((stamp(c.retake||c.exam)-stamp(localDate()))/86400000);
+ const pace=!rem?'':days>0?' · '+time(Math.ceil(rem/days))+' '+tr('в день','per day'):days===0?' · '+tr('Сегодня','Due today'):' · '+tr('Дата прошла','Date has passed');
+ return '<article class="panel"><div class="row spread"><h2>'+esc(c.name)+'</h2>'+btn('courseEdit',tr('Настройки курса', 'Course settings'))+'</div><p>'+(c.retake?tr('Пересдача','Retake'):tr('Экзамен','Exam'))+' '+dateLabel(c.retake||c.exam)+' · '+tr('Осталось', 'Remaining')+' '+time(rem)+pace+'</p><progress value="'+done+'" max="'+(c.tickets.length||1)+'"></progress>'+retakeControls(c)+'<p class="hint">'+tr('Время приблизительное: учитываются объём текста и количество пунктов билета.','Study time is approximate and uses the length and number of parts of each ticket.')+'</p><div class="tools">'+btn('ticket',tr('+ Билет', '+ Ticket'),'','primary')+btn('import',tr('Импорт PDF / DOCX', 'Import PDF / DOCX'))+'</div><div class="tools"><input type="search" id="search" aria-label="'+tr('Поиск по билетам', 'Search tickets')+'" placeholder="'+tr('Поиск по билетам', 'Search tickets')+'" value="'+esc(query)+'"><select id="filter" aria-label="'+tr('Статус билета', 'Ticket status')+'">'+[['all',tr('Все билеты', 'All tickets')],['open',tr('К изучению', 'To study')],['done',tr('Пройдены', 'Completed')]].map(([v,t])=>'<option value="'+v+'" '+(v===filter?'selected':'')+'>'+t+'</option>').join('')+'</select></div><div id="tickets"></div></article>'
 }
 function drawTickets(){
- const list=course().tickets.filter(t=>(filter==='all'||(filter==='done')===t.done)&&t.text.toLowerCase().includes(query.toLowerCase()));
- $('tickets').innerHTML=list.map(t=>'<div class="item"><input type="checkbox" id="t'+t.id+'" data-toggle="'+t.id+'" '+(t.done?'checked':'')+'><label for="t'+t.id+'" class="'+(t.done?'done':'')+'">'+esc(t.text)+'</label><span class="pill">'+time(t.minutes)+'</span>'+btn('ticketEdit',tr('Изменить', 'Edit'),t.id,'link')+'</div>').join('')||'<p class="hint">'+(course().tickets.length?tr('Подходящих билетов нет.', 'No matching tickets.'):tr('Добавьте первый билет или загрузите список из файла.', 'Add your first ticket or import a list from a file.'))+'</p>'
+ const list=course().tickets.filter(t=>(filter==='all'||(filter==='done')===completed(course(),t))&&t.text.toLowerCase().includes(query.toLowerCase()));
+ $('tickets').innerHTML=list.map(t=>'<div class="item"><input type="checkbox" id="t'+t.id+'" data-toggle="'+t.id+'" '+(completed(course(),t)?'checked':'')+'><label for="t'+t.id+'" class="'+(completed(course(),t)?'done':'')+'">'+esc(t.text)+'</label><span class="pill">'+ '≈ '+time(estimateMinutes(t.text))+'</span>'+btn('ticketEdit',tr('Изменить', 'Edit'),t.id,'link')+'</div>').join('')||'<p class="hint">'+(course().tickets.length?tr('Подходящих билетов нет.', 'No matching tickets.'):tr('Добавьте первый билет или загрузите список из файла.', 'Add your first ticket or import a list from a file.'))+'</p>'
 }
 function modal(title,html,callback,ok=tr('Сохранить', 'Save')){
  $('caption').textContent=title;$('fields').innerHTML=html;$('msg').textContent='';$('submit').textContent=ok;submitForm=callback;$('modal').showModal()
@@ -117,15 +131,32 @@ document.addEventListener('click',async e=>{
  }
  if(a==='course'||a==='courseEdit'){
  const x=a==='courseEdit'?c:null;
- modal(x?tr('Настройки курса', 'Course settings'):tr('Новый курс', 'New course'),input('name',tr('Название курса', 'Course name'),x?.name)+input('exam',tr('Дата экзамена', 'Exam date'),x?.exam,'date')+input('minutes',tr('Минут на новый билет', 'Minutes per new ticket'),x?.minutes??30,'number','required min="1" max="1440"')+input('risk',tr('Вероятность пересдачи, %', 'Retake probability, %'),x?.risk??0,'number','required min="0" max="100"')+input('start',tr('Начало периода пересдачи (по желанию)', 'Retake start (optional)'),x?.start,'date','')+input('end',tr('Конец периода пересдачи', 'Retake end'),x?.end,'date',''),async f=>{
- if((f.start||f.end)&&(!f.start||!f.end||f.start<f.exam||f.end<f.start))throw Error(tr('Укажите обе даты пересдачи в хронологическом порядке, начиная с даты экзамена.', 'Choose both retake dates in order, starting on or after the exam date.'));
- const key=x?x.id:uid();const attrs={...f,name:f.name.trim(),minutes:+f.minutes,risk:+f.risk};
+ modal(x?tr('Настройки курса', 'Course settings'):tr('Новый курс', 'New course'),input('name',tr('Название курса', 'Course name'),x?.name)+input('exam',tr('Дата экзамена', 'Exam date'),x?.exam,'date'),async f=>{
+ if(x?.retake&&(f.exam>localDate()||f.exam>=x.retake))throw Error(tr('Проверьте даты экзамена и назначенной пересдачи.','Check the exam date against the scheduled retake.'));
+ const key=x?x.id:uid();const attrs={name:f.name.trim(),exam:f.exam};
  await change(d=>{if(x)Object.assign(draftC(d),attrs);else draftS(d).courses.push({...attrs,id:key,tickets:[]})});cid=key;resetFilters();render()})
+ }
+ if(a==='retake'&&c.exam<=localDate()){
+ const earliest=new Date(stamp(c.exam)+86400000).toISOString().slice(0,10);
+ const suggested=c.retake||(c.start>=earliest?c.start:'');
+ modal(tr('Пересдача после экзамена','Retake after the exam'),'<p>'+tr('Если экзамен уже состоялся, укажите дату пересдачи. Для повторения откроется отдельный чек-лист.','Once the exam has taken place, enter the retake date. You will get a separate revision checklist.')+'</p>'+input('retake',tr('Дата пересдачи','Retake date'),suggested,'date','required min="'+earliest+'"')+(c.retake?btn('cancelRetake',tr('Отменить пересдачу','Cancel retake'),'','link'):''),async f=>{
+ await change(d=>{draftC(d).retake=f.retake});
+ resetFilters();
+ render();
+ })
+ }
+ if(a==='cancelRetake'){
+   try{
+     await change(d=>{delete draftC(d).retake});
+     resetFilters();
+     render();
+     $('modal').close();
+   }catch(err){$('msg').textContent=err.message}
  }
  if(a==='ticket'||a==='ticketEdit'){
  const t=c.tickets.find(t=>t.id===id);
- modal(t?tr('Изменить билет', 'Edit ticket'):tr('Новый билет', 'New ticket'),area('text',tr('Текст билета', 'Ticket text'),t?.text||'')+input('minutes',tr('Минут на изучение', 'Study time in minutes'),t?.minutes??c.minutes,'number','required min="1" max="1440"')+(t?btn('remove',tr('Удалить билет', 'Delete ticket'),id,'link'):''),async f=>{
- await change(d=>{const list=draftC(d).tickets,attrs={text:f.text.trim(),minutes:+f.minutes};if(t)Object.assign(list.find(x=>x.id===id),attrs);else list.push({...attrs,id:uid(),done:false})})})
+ modal(t?tr('Изменить билет', 'Edit ticket'):tr('Новый билет', 'New ticket'),area('text',tr('Текст билета', 'Ticket text'),t?.text||'')+(t?btn('remove',tr('Удалить билет', 'Delete ticket'),id,'link'):''),async f=>{
+ await change(d=>{const list=draftC(d).tickets,attrs={text:f.text.trim()};if(t)Object.assign(list.find(x=>x.id===id),attrs);else list.push({...attrs,id:uid(),done:false})})})
  }
  if(a==='remove'&&confirm(tr('Удалить этот билет?', 'Delete this ticket?'))){try{await change(d=>{const x=draftC(d);x.tickets=x.tickets.filter(t=>t.id!==id)});$('modal').close()}catch(err){$('msg').textContent=err.message}}
  if(a==='import'){$('file').value='';$('file').click()}
@@ -137,16 +168,16 @@ document.addEventListener('change',async e=>{
    try{await change(d=>{d.language=language});$('notice').textContent=''}catch(err){notify(err.message)}
  }
  if(e.target.id==='filter'){filter=e.target.value;drawTickets()}
- if(e.target.dataset.toggle){const id=e.target.dataset.toggle,done=e.target.checked;try{await change(d=>draftC(d).tickets.find(t=>t.id===id).done=done)}catch(err){notify(err.message);render()}}
+ if(e.target.dataset.toggle){const id=e.target.dataset.toggle,done=e.target.checked;try{await change(d=>{const x=draftC(d);x.tickets.find(t=>t.id===id)[x.retake?'reviewed':'done']=done})}catch(err){notify(err.message);render()}}
 });
 $('file').onchange=async e=>{
  const f=e.target.files[0];if(!f)return;
  const target=course(),kind=f.name.split('.').pop().toLowerCase();
  try{if(!['pdf','docx'].includes(kind)||f.size>16*1024*1024)throw Error(tr('Выберите PDF или DOCX размером до 16 МиБ.', 'Choose a PDF or DOCX up to 16 MiB.'));
  notify(tr('Чтение документа…', 'Reading document…'));const r=await api(kind,{method:'POST',body:f});if(course()?.id!==target.id){notify(tr('Курс изменился. Повторите импорт.', 'The selected course has changed. Import the file again.'));return}
- $('notice').textContent='';modal(tr('Импорт билетов', 'Import tickets'),'<p>'+esc(f.name)+' · '+esc(target.name)+'</p>'+area('text',tr('Проверьте текст. Разделяйте билеты пустой строкой.', 'Review the text. Separate tickets with a blank line.'),r.tickets.join('\n\n'))+input('minutes',tr('Минут на каждый билет', 'Minutes per ticket'),target.minutes,'number','required min="1" max="1440"'),async v=>{
+ $('notice').textContent='';modal(tr('Импорт билетов', 'Import tickets'),'<p>'+esc(f.name)+' · '+esc(target.name)+'</p>'+area('text',tr('Проверьте текст. Разделяйте билеты пустой строкой.', 'Review the text. Separate tickets with a blank line.'),r.tickets.join('\n\n')),async v=>{
  const texts=v.text.trim().split(/\n\s*\n/).map(x=>x.trim()).filter(Boolean);if(!texts.length)throw Error(tr('Добавьте текст билета.', 'Enter the ticket text.'));
- await change(d=>{const list=draftC(d).tickets;for(const text of texts)list.push({id:uid(),text,minutes:+v.minutes,done:false})});notify(tr('Добавлено билетов', 'Tickets added')+': '+texts.length)},tr('Добавить в курс', 'Add to course'))
+ await change(d=>{const list=draftC(d).tickets;for(const text of texts)list.push({id:uid(),text,done:false})});notify(tr('Добавлено билетов', 'Tickets added')+': '+texts.length)},tr('Добавить в курс', 'Add to course'))
  }catch(err){notify(err.message)}
 };
 (async()=>{try{const data=await api('state');state=data.state;rev=data.rev;sid=state.sessions[0]?.id;cid=session()?.courses[0]?.id;render()}catch(err){$('view').textContent=tr('Не удалось открыть план.', 'Could not open the plan.')+' '+err.message}})();
