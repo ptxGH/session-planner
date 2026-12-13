@@ -6,7 +6,11 @@
 
 **Зачётка** — автономный планировщик подготовки к университетским экзаменам. Соберите билеты по курсам, отмечайте выученные и следите за тем, сколько минут в день нужно заниматься до экзамена. Приложение открывается в браузере и хранит план на вашем компьютере.
 
-### Запуск
+### Готовая программа
+
+[Скачайте архив для своей системы](https://github.com/ptxGH/session-planner/releases/latest), распакуйте его целиком в папку с правом записи и запустите `SessionPlanner.exe` в Windows или `./SessionPlanner` из терминала в macOS и Linux. Python уже включён в сборку. Сохраняйте папку `_internal` рядом с программой. Для обновления остановите приложение и перенесите папку `data` в новую версию.
+
+### Запуск из исходного кода
 
 Понадобятся **Python 3.9 или новее** и современный браузер. Клонируйте репозиторий или распакуйте архив в папку с правом записи. Библиотеки для импорта документов входят в комплект. После загрузки проекта можно работать без интернета.
 
@@ -40,7 +44,11 @@
 
 **Session Planner** is an offline study planner for university exams. Organize exam tickets by course, check off the ones you have studied, and see how many minutes a day you need before each exam. The app runs in your browser and saves your plan on your computer.
 
-### Getting started
+### Ready-to-run downloads
+
+[Download the archive for your system](https://github.com/ptxGH/session-planner/releases/latest). Extract everything to a writable folder and run `SessionPlanner.exe` on Windows or `./SessionPlanner` from a terminal on macOS and Linux. Python is bundled. Keep the `_internal` folder next to the executable. To upgrade, stop the app and copy your `data` folder into the new version.
+
+### Running from source
 
 You need **Python 3.9 or later** and a modern browser. Clone the repository or extract the archive to a folder you can write to. The document import libraries are included. Once you have the project, you can use it offline.
 
