@@ -1,0 +1,127 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Зачётка · План подготовки</title>
+<style>
+:root{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#1c3130;background:#f8f8f3;accent-color:#19765c}*{box-sizing:border-box}body{margin:0}header{background:#173d35;color:white;padding:18px clamp(18px,4vw,70px);display:flex;align-items:center;justify-content:space-between}header b{font: bold 25px Georgia}header span{font-size:13px;color:#c7dfd3}main{display:grid;grid-template-columns:235px minmax(0,1fr);max-width:1380px;margin:auto;padding:40px 4vw;gap:40px}aside{border-right:1px solid #d5dad1;padding-right:24px}h1,h2,h3,p{margin:0 0 12px}h1{font:normal clamp(30px,4vw,54px)/1.1 Georgia,serif;overflow-wrap:anywhere}h2{font:normal 26px Georgia}h3{font-size:15px}p,small,summary{color:#546962}button,select,input,textarea{font:inherit}button{cursor:pointer;background:#fff;border:1px solid #c6d0c8;border-radius:8px;color:#253f36;padding:8px 12px}button:hover{background:#e8eee6}button.primary{background:#1d6b52;color:white;border-color:#1d6b52}button:disabled{opacity:.5}.stack{display:grid;gap:7px}.nav{text-align:left;overflow-wrap:anywhere}.active{background:#dcebdd;border-color:#83aa91}.row,.tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.spread{justify-content:space-between}.panel,details{background:#fff;border:1px solid #d4dacf;border-radius:14px;padding:20px;margin-top:18px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:20px 0}.stat{padding:16px;background:#e8eee5;border-radius:12px}.stat b{display:block;font:normal 27px Georgia;margin-bottom:5px}.stat small{font-size:12px}.item{display:flex;gap:12px;align-items:flex-start;padding:13px 0;border-bottom:1px solid #e3e7df}.item:last-child{border:0}.item label{flex:1;white-space:pre-wrap;overflow-wrap:anywhere}.item input{margin-top:5px}.done{color:#6b756d;text-decoration:line-through}button.link{border:0;background:transparent;color:#38725d;text-decoration:underline;font-size:13px;padding:4px}progress{width:100%;height:9px}.group{margin:20px 0 6px;font-weight:650}.hint{margin-top:10px;font-size:14px}.empty{padding:28px 0}.tools{margin:14px 0}.pill{font-size:12px;color:#4a665a}.ticket-list{margin-top:14px}dialog{border:1px solid #cbd4ca;border-radius:14px;color:inherit;width:min(560px,95vw);padding:24px;max-height:90vh}dialog::backdrop{background:#122c2466}form label{display:grid;gap:5px;margin:12px 0;color:#43594e}input:not([type=checkbox]),textarea,select{width:100%;background:#fff;color:inherit;border:1px solid #b9c9bf;border-radius:7px;padding:8px}textarea{resize:vertical;min-height:110px}.tools input,.tools select{width:auto;max-width:100%}#msg{color:#932f24;white-space:pre-wrap}#notice{position:fixed;bottom:15px;left:50%;transform:translateX(-50%);background:#173d35;color:white;border-radius:9px;padding:10px 18px;z-index:5}#notice:empty{display:none}summary{cursor:pointer}details p{margin:12px 0 0}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #2d886e} @media(max-width:760px){main{grid-template-columns:1fr;padding:20px;gap:20px}aside{border-right:0;border-bottom:1px solid #d5dad1;padding:0 0 15px}.stat{padding:10px}.stat b{font-size:21px}.panel{padding:14px}.item{flex-wrap:wrap}}
+</style>
+<header><b>Зачётка</b><span>План подготовки к сессии</span></header>
+<main><aside id="side"></aside><section id="view">Загрузка плана…</section></main>
+<dialog id="modal"><form id="form"><h2 id="caption"></h2><div id="fields"></div><p id="msg" role="alert"></p><div class="row"><button class="primary" id="submit">Сохранить</button><button type="button" id="cancel">Отмена</button></div></form></dialog><div id="notice" role="status"></div><input hidden type="file" id="file" accept=".pdf,.docx">
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>crypto.randomUUID(), localDate=()=>new Date().toLocaleDateString('sv-SE');
+const stamp=d=>Date.parse(d+'T00:00:00Z'), dateLabel=d=>d.split('-').reverse().join('.');
+const time=m=>m>=60?Math.floor(m/60)+' ч'+(m%60?' '+m%60+' мин':''):m+' мин';
+const sum=(list,get)=>list.reduce((a,x)=>a+get(x),0);
+const btn=(a,t,id='',cls='')=>'<button type="button" class="'+cls+'" data-act="'+a+'" data-id="'+esc(id)+'">'+esc(t)+'</button>';
+const input=(key,label,value='',type='text',extra='required')=>'<label>'+label+'<input name="'+key+'" type="'+type+'" value="'+esc(value)+'" '+extra+'></label>';
+const area=(key,label,value)=>'<label>'+label+'<textarea required name="'+key+'">'+esc(value)+'</textarea></label>';
+let state,rev,sid,cid,filter='all',query='',busy=false,timer,submitForm;
+const session=()=>state.sessions.find(s=>s.id===sid), course=()=>session()?.courses.find(c=>c.id===cid);
+async function api(action,options){const res=await fetch(action,options);const data=await res.json();if(!res.ok)throw Error(data.error||'Ошибка загрузки.');return data}
+function notify(text){$('notice').textContent=text;clearTimeout(timer);timer=setTimeout(()=>$('notice').textContent='',6000)}
+async function change(mutator){
+ if(busy)throw Error('Дождитесь сохранения.');busy=true;
+ const draft=structuredClone(state);
+ try{mutator(draft);const r=await api('state',{method:'POST',body:JSON.stringify({rev,state:draft})});state=draft;rev=r.rev}
+ finally{busy=false;render()}
+}
+function academicLabel(start){return start+'–'+(start+1)}
+function currentAcademicStart(today=new Date()){
+ return today.getFullYear()-(today.getMonth()<8?1:0)
+}
+function yearSelect(years,selected){
+ return '<label>Учебный год<select name="year">'+years.map(year=>'<option value="'+year+'" '+(year===selected?'selected':'')+'>'+academicLabel(year)+'</option>').join('')+'</select></label>'
+}
+function render(){
+ const s=session(),c=course();
+ $('side').innerHTML='<div class="row spread"><h2>Сессии</h2>'+btn('year','+ Учебный год')+'</div>'+[...state.years].sort((a,b)=>b.year-a.year).map(y=>{
+ const ss=state.sessions.filter(x=>x.year===y.year);
+ return '<div class="group row spread">'+academicLabel(y.year)+btn('yearEdit',ss.length+' / '+y.periods+' периодов',y.year,'link')+'</div><div class="stack">'+ss.map(x=>btn('selectS',x.name,x.id,'nav '+(sid===x.id?'active':''))).join('')+(ss.length<y.periods?btn('session','+ Сессия',y.year,'nav'):'')+'</div>'}).join('');
+ if(!s){$('view').innerHTML='<h1>План подготовки</h1><p class="empty">'+(state.years.length?'Добавьте сессию в нужный учебный год.':'Выберите учебный год и укажите, сколько сессий запланировано.')+'</p>'+(!state.years.length?btn('year','Добавить учебный год','','primary'):'');return}
+ const all=s.courses.flatMap(x=>x.tickets),total=sum(all,t=>t.done?0:t.minutes);
+ $('view').innerHTML='<h1>'+esc(s.name)+'</h1><div class="hint">'+academicLabel(s.year)+' учебный год · '+(s.start?dateLabel(s.start)+' — '+dateLabel(s.end):'Даты пока не указаны')+' · '+btn('sessionEdit','Изменить сессию','','link')+'</div><div class="stats">'+stat(all.filter(t=>t.done).length+' / '+all.length,'Билетов пройдено')+stat(time(total),'Осталось по сессии')+stat(s.courses.length,'Курсов в сессии')+'</div><div class="row spread"><h2>Курсы</h2>'+btn('course','+ Курс')+'</div><div class="row">'+s.courses.map(x=>btn('selectC',x.name,x.id,x.id===cid?'active':'')).join('')+'</div>'+
+ (c?courseView(c):'<p class="empty">Добавьте курс, дату экзамена и оценку времени на билет.</p>');
+ if(c)drawTickets()
+}
+function stat(v,label){return '<div class="stat"><b>'+v+'</b><small>'+label+'</small></div>'}
+function courseView(c){
+ const rem=sum(c.tickets,t=>t.done?0:t.minutes), full=sum(c.tickets,t=>t.minutes), done=c.tickets.filter(t=>t.done).length;
+ const days=Math.round((stamp(c.exam)-stamp(localDate()))/86400000);
+ const pace=!rem?'':days>0?' · По '+time(Math.ceil(rem/days))+' в день до экзамена':days===0?' · Экзамен сегодня':' · Дата экзамена прошла';
+ return '<article class="panel"><div class="row spread"><h2>'+esc(c.name)+'</h2>'+btn('courseEdit','Настройки курса')+'</div><p>Экзамен '+dateLabel(c.exam)+' · Осталось '+time(rem)+pace+'</p><progress value="'+done+'" max="'+(c.tickets.length||1)+'"></progress><details><summary>План на пересдачу · '+c.risk+'%</summary><p>Период: '+(c.start?dateLabel(c.start)+' — '+dateLabel(c.end):'не задан')+'. При одном полном повторении потребуется '+time(full)+'. Средний резерв с учётом вероятности: '+time(Math.round(full*c.risk/100))+'.</p></details><div class="tools">'+btn('ticket','+ Билет','','primary')+btn('import','Импорт PDF / DOCX')+'</div><div class="tools"><input type="search" id="search" aria-label="Поиск по билетам" placeholder="Поиск по билетам" value="'+esc(query)+'"><select id="filter" aria-label="Статус билета">'+[['all','Все билеты'],['open','К изучению'],['done','Пройдены']].map(([v,t])=>'<option value="'+v+'" '+(v===filter?'selected':'')+'>'+t+'</option>').join('')+'</select></div><div id="tickets"></div></article>'
+}
+function drawTickets(){
+ const list=course().tickets.filter(t=>(filter==='all'||(filter==='done')===t.done)&&t.text.toLowerCase().includes(query.toLowerCase()));
+ $('tickets').innerHTML=list.map(t=>'<div class="item"><input type="checkbox" id="t'+t.id+'" data-toggle="'+t.id+'" '+(t.done?'checked':'')+'><label for="t'+t.id+'" class="'+(t.done?'done':'')+'">'+esc(t.text)+'</label><span class="pill">'+time(t.minutes)+'</span>'+btn('ticketEdit','Изменить',t.id,'link')+'</div>').join('')||'<p class="hint">'+(course().tickets.length?'Подходящих билетов нет.':'Добавьте первый билет или загрузите список из файла.')+'</p>'
+}
+function modal(title,html,callback,ok='Сохранить'){
+ $('caption').textContent=title;$('fields').innerHTML=html;$('msg').textContent='';$('submit').textContent=ok;submitForm=callback;$('modal').showModal()
+}
+$('cancel').onclick=()=>$('modal').close();
+$('form').onsubmit=async e=>{e.preventDefault();$('submit').disabled=true;try{await submitForm(Object.fromEntries(new FormData(e.target)));$('modal').close()}catch(err){$('msg').textContent=err.message}finally{$('submit').disabled=false}};
+const draftS=d=>d.sessions.find(s=>s.id===sid),draftC=d=>draftS(d).courses.find(c=>c.id===cid);
+function resetFilters(){query='';filter='all'}
+document.addEventListener('click',async e=>{
+ const b=e.target.closest('[data-act]');if(!b||busy)return;
+ const a=b.dataset.act,id=b.dataset.id,c=course(),s=session();
+ if(a==='selectS'){sid=id;cid=session().courses[0]?.id;resetFilters();render()}
+ if(a==='selectC'){cid=id;resetFilters();render()}
+ if(a==='year'||a==='yearEdit'){
+ const y=state.years.find(x=>x.year===+id);
+ const current=currentAcademicStart();
+ const options=y?[y.year]:Array.from({length:301},(_,i)=>1900+i).filter(n=>!state.years.some(x=>x.year===n));
+ if(!options.length){notify('Все доступные учебные годы уже добавлены.');return}
+ const selected=y?.year??options.find(n=>n>=current)??options[options.length-1];
+ modal(y?'Периоды в учебном году':'Добавить учебный год',yearSelect(options,selected)+'<p class="hint">Учебный год длится с сентября по июнь.</p>' +input('periods','Количество сессионных периодов',y?.periods||2,'number','required min="1" max="24"'),async f=>{
+ if(!y&&state.years.some(x=>x.year===+f.year))throw Error('Этот год уже добавлен.');
+ if(state.sessions.filter(x=>x.year===+f.year).length>+f.periods)throw Error('В этом году уже создано больше сессий.');
+ await change(d=>{if(y)d.years.find(x=>x.year===y.year).periods=+f.periods;else d.years.push({year:+f.year,periods:+f.periods})})})
+ }
+ if(a==='session'||a==='sessionEdit'){
+ const edit=a==='sessionEdit',year=edit?s.year:+id;
+ const available=state.years.filter(y=>y.year===year||state.sessions.filter(x=>x.year===y.year).length<y.periods).map(y=>y.year).sort((a,b)=>a-b);
+ const dates=input('start','Начало сессии',edit?s.start:'','date','')+input('end','Окончание сессии',edit?s.end:'','date','');
+ modal(edit?'Изменить сессию':'Новая сессия',(edit?yearSelect(available,year):'')+input('name','Название',edit?s.name:'Зимняя сессия')+dates,async f=>{
+ if(Boolean(f.start)!==Boolean(f.end))throw Error('Выберите обе даты или оставьте обе пустыми.');
+ if(f.end<f.start)throw Error('Окончание сессии должно быть в день начала или позже.');
+ const key=edit?sid:uid();
+ const attrs={name:f.name.trim(),year:edit?+f.year:year,start:f.start,end:f.end};
+ await change(d=>{
+   if(edit)Object.assign(draftS(d),attrs);
+   else d.sessions.push({id:key,...attrs,courses:[]});
+ });
+ sid=key;if(!edit){cid=null;resetFilters()}render()})
+ }
+ if(a==='course'||a==='courseEdit'){
+ const x=a==='courseEdit'?c:null;
+ modal(x?'Настройки курса':'Новый курс',input('name','Название курса',x?.name)+input('exam','Дата экзамена',x?.exam,'date')+input('minutes','Минут на новый билет',x?.minutes??30,'number','required min="1" max="1440"')+input('risk','Вероятность пересдачи, %',x?.risk??0,'number','required min="0" max="100"')+input('start','Начало периода пересдачи (по желанию)',x?.start,'date','')+input('end','Конец периода пересдачи',x?.end,'date',''),async f=>{
+ if((f.start||f.end)&&(!f.start||!f.end||f.start<f.exam||f.end<f.start))throw Error('Укажите обе даты пересдачи в хронологическом порядке, начиная с даты экзамена.');
+ const key=x?x.id:uid();const attrs={...f,name:f.name.trim(),minutes:+f.minutes,risk:+f.risk};
+ await change(d=>{if(x)Object.assign(draftC(d),attrs);else draftS(d).courses.push({...attrs,id:key,tickets:[]})});cid=key;resetFilters();render()})
+ }
+ if(a==='ticket'||a==='ticketEdit'){
+ const t=c.tickets.find(t=>t.id===id);
+ modal(t?'Изменить билет':'Новый билет',area('text','Текст билета',t?.text||'')+input('minutes','Минут на изучение',t?.minutes??c.minutes,'number','required min="1" max="1440"')+(t?btn('remove','Удалить билет',id,'link'):''),async f=>{
+ await change(d=>{const list=draftC(d).tickets,attrs={text:f.text.trim(),minutes:+f.minutes};if(t)Object.assign(list.find(x=>x.id===id),attrs);else list.push({...attrs,id:uid(),done:false})})})
+ }
+ if(a==='remove'&&confirm('Удалить этот билет?')){try{await change(d=>{const x=draftC(d);x.tickets=x.tickets.filter(t=>t.id!==id)});$('modal').close()}catch(err){$('msg').textContent=err.message}}
+ if(a==='import'){$('file').value='';$('file').click()}
+});
+document.addEventListener('input',e=>{if(e.target.id==='search'){query=e.target.value;drawTickets()}});
+document.addEventListener('change',async e=>{
+ if(e.target.id==='filter'){filter=e.target.value;drawTickets()}
+ if(e.target.dataset.toggle){const id=e.target.dataset.toggle,done=e.target.checked;try{await change(d=>draftC(d).tickets.find(t=>t.id===id).done=done)}catch(err){notify(err.message);render()}}
+});
+$('file').onchange=async e=>{
+ const f=e.target.files[0];if(!f)return;
+ const target=course(),kind=f.name.split('.').pop().toLowerCase();
+ try{if(!['pdf','docx'].includes(kind)||f.size>16*1024*1024)throw Error('Выберите PDF или DOCX размером до 16 МиБ.');
+ notify('Чтение документа…');const r=await api(kind,{method:'POST',body:f});if(course()?.id!==target.id){notify('Курс изменился. Повторите импорт.');return}
+ $('notice').textContent='';modal('Импорт билетов','<p>'+esc(f.name)+' · '+esc(target.name)+'</p>'+area('text','Проверьте текст. Разделяйте билеты пустой строкой.',r.tickets.join('\n\n'))+input('minutes','Минут на каждый билет',target.minutes,'number','required min="1" max="1440"'),async v=>{
+ const texts=v.text.trim().split(/\n\s*\n/).map(x=>x.trim()).filter(Boolean);if(!texts.length)throw Error('Добавьте текст билета.');
+ await change(d=>{const list=draftC(d).tickets;for(const text of texts)list.push({id:uid(),text,minutes:+v.minutes,done:false})});notify('Добавлено билетов: '+texts.length)},'Добавить в курс')
+ }catch(err){notify(err.message)}
+};
+(async()=>{try{const data=await api('state');state=data.state;rev=data.rev;sid=state.sessions[0]?.id;cid=session()?.courses[0]?.id;render()}catch(err){$('view').textContent='Не удалось открыть план. '+err.message}})();
+</script></html>
