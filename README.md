@@ -1,59 +1,65 @@
-ЗАЧЁТКА — переносимый планировщик сессий
+# Зачётка · Session Planner
 
-Распакуйте архив в папку, куда разрешена запись. Требуется Python 3.9+
-и современный браузер. Все библиотеки включены. Интернет не нужен.
+[Русский](#русский) · [English](#english)
 
-Windows: запустите Start.bat. macOS: запустите Start.command.
-Linux: выполните sh start.sh из папки приложения.
-Также можно открыть терминал в этой папке и запустить python3 planner.py
-(в Windows: py -3 planner.py). Если браузер не открылся, перейдите по
-адресу из терминала. Для выхода закройте вкладку и нажмите Ctrl+C
-в окне программы.
+## Русский
 
-1. Выберите учебный год (например, 2026–2027: сентябрь 2026 — июнь 2027) и укажите число сессионных периодов. Нажмите
-«+ Сессия» и задайте название, например «Зимняя сессия 2027».
-В календарях «Начало сессии» и «Окончание сессии» выберите первый и
-последний день включительно. Например, с 21.12.2026 по 15.01.2027.
-Если расписание ещё неизвестно, оставьте обе даты пустыми. Позже их
-можно указать или поменять через «Изменить сессию».
-Число периодов можно изменить по ссылке рядом с годом.
-2. Создайте курс и укажите дату экзамена, обычное время на билет,
-вероятность и при желании даты периода пересдачи.
-3. Введите билеты вручную или загрузите PDF с текстовым слоем либо DOCX
-(до 16 МиБ). Импорт ищет заголовки «Билет № 1» или нумерацию «1.» / «1)».
-Без явных номеров предлагает отдельные строки или абзацы. Проверьте
-границы в окне импорта: пустая строка начинает новый билет. Автонумерация
-Word, колонки и сложная вёрстка могут потребовать ручной правки.
-Для сканов потребуется предварительное распознавание текста.
-Сохраняются тексты билетов. Исходные файлы храните отдельно.
-4. Отмечайте выученные билеты. Поиск и фильтр работают в выбранном курсе.
-Время каждого билета можно уточнить через «Изменить».
-5. Остаток — сумма минут непройденных билетов. Дневной темп — остаток,
-делённый на число календарных дней от сегодня до дня перед экзаменом
-включительно, с округлением вверх. Резерв пересдачи — время одного
-полного повторения курса, умноженное на указанную вами вероятность.
-Он показан отдельно от основного времени подготовки.
+**Зачётка** — автономный планировщик подготовки к университетским экзаменам. Соберите билеты по курсам, отмечайте выученные и следите за тем, сколько минут в день нужно заниматься до экзамена. Приложение открывается в браузере и хранит план на вашем компьютере.
 
-План автоматически хранится в data/planner.sqlite3 рядом с программой.
-Для переноса или резервной копии закройте программу и скопируйте всю
-распакованную папку, включая data. На другом компьютере тоже нужен Python.
-Программа использует только локальное соединение с браузером.
-Лицензии включённых библиотек находятся в vendor.
+### Запуск
 
-Обновление с версии с календарными годами: закройте старую программу,
-распакуйте новую в отдельную папку и скопируйте туда старую папку data.
-Прежний год используется как первый год пары. Например, группа 2026
-отобразится как 2026–2027. Чтобы перенести январскую сессию 2026 года
-в 2025–2026, добавьте этот учебный год и выберите его через «Изменить
-сессию». В целевом году должен быть свободный сессионный период.
+Понадобятся **Python 3.9 или новее** и современный браузер. Клонируйте репозиторий или распакуйте архив в папку с правом записи. Библиотеки для импорта документов входят в комплект. После загрузки проекта можно работать без интернета.
 
-Язык интерфейса (Русский / English) выбирается в верхней панели.
-Настройка сохраняется вместе с планом и переносится с папкой data.
+| Система | Как запустить из папки проекта |
+| --- | --- |
+| Windows | Дважды щёлкните `Start.bat` или выполните `py -3 planner.py` |
+| macOS | Откройте `Start.command` или выполните `python3 planner.py` |
+| Linux | Выполните `sh start.sh` или `python3 planner.py` |
 
-## English quick start
+Если браузер не открылся автоматически, скопируйте в него полный адрес из терминала. Оставьте терминал открытым на время работы. Для завершения нажмите в нём **Ctrl+C**.
 
-Run Start.bat on Windows, Start.command on macOS, or sh start.sh on Linux.
-Python 3.9+ and a modern browser are required. Select English in the language
-menu in the header. Add an academic year, an exam session and a course, then
-enter tickets or import them from a PDF or DOCX. The plan and your language
-preference are saved in the data folder beside the application.
+### От первой сессии до экзамена
+
+1. **Создайте учебный год**, например 2026–2027, и укажите число сессионных периодов. Добавьте сессию и выберите даты начала и окончания. Зимняя сессия может, например, длиться с 21 декабря 2026 по 15 января 2027. Если расписания ещё нет, оставьте обе даты пустыми.
+2. **Добавьте курс** с датой экзамена и обычным временем на один билет. Для пересдачи можно указать вероятность и период.
+3. **Загрузите билеты** из PDF с текстовым слоем или DOCX (до 16 МиБ на файл) либо введите их вручную. Импорт распознаёт заголовки вроде «Билет № 1» и нумерованные списки. В окне предварительного просмотра билеты разделяются пустой строкой. Для сканов сначала потребуется OCR. Программа сохраняет извлечённый текст, поэтому исходные файлы храните отдельно.
+4. **Отмечайте выученные билеты** в чек-листе курса. Используйте поиск и фильтр «К изучению», чтобы выбрать следующий билет. Для сложного билета можно отдельно увеличить оценку времени.
+
+**Как считается нагрузка.** Дневной темп — сумма минут по непройденным билетам курса, делённая на число оставшихся календарных дней до экзамена, с округлением вверх. Сегодняшний день входит в расчёт, день экзамена исключается. Например, 180 минут на три дня дают 60 минут в день. Резерв на пересдачу рассчитывается отдельно: время полного повторения курса умножается на вероятность пересдачи.
+
+### Хранение и перенос
+
+План, отметки и выбранный в верхней панели язык автоматически сохраняются в `data/planner.sqlite3`. Для резервной копии остановите программу и скопируйте папку `data/`. Для переноса на другой компьютер скопируйте всю папку проекта вместе с `data/`. На новом компьютере также понадобится Python.
+
+При обновлении старого плана с календарными годами группа «2026» отображается как «2026–2027». Чтобы перенести январскую сессию 2026 года, добавьте учебный год «2025–2026» со свободным периодом и выберите его через **Изменить сессию**.
+
+## English
+
+**Session Planner** is an offline study planner for university exams. Organize exam tickets by course, check off the ones you have studied, and see how many minutes a day you need before each exam. The app runs in your browser and saves your plan on your computer.
+
+### Getting started
+
+You need **Python 3.9 or later** and a modern browser. Clone the repository or extract the archive to a folder you can write to. The document import libraries are included. Once you have the project, you can use it offline.
+
+| System | How to start from the project folder |
+| --- | --- |
+| Windows | Double-click `Start.bat` or run `py -3 planner.py` |
+| macOS | Open `Start.command` or run `python3 planner.py` |
+| Linux | Run `sh start.sh` or `python3 planner.py` |
+
+If the browser does not open automatically, copy the full address from the terminal into your browser. Select **English** in the header. Keep the terminal open while you study. Press **Ctrl+C** in the terminal to stop the app.
+
+### From your first session to exam day
+
+1. **Create an academic year**, such as 2026–2027, and set the number of exam periods. Add a session and choose its start and end dates. A winter session could run from 21 December 2026 to 15 January 2027. Leave both dates blank if the schedule is still unknown.
+2. **Add a course** with its exam date and your usual study time per ticket. You can also set a retake probability and a retake period.
+3. **Import exam tickets** from a text-based PDF or DOCX (up to 16 MiB per file), or enter them by hand. The importer recognizes headings such as “Ticket #1” and numbered lists. In the preview, separate tickets with a blank line. Run OCR on scans before import. Keep the original files separately if you need them later: the app stores the extracted text.
+4. **Check off completed tickets** in the course checklist. Use search and the **To study** filter to pick the next one. You can increase the time estimate for an individual ticket if it needs more work.
+
+**How study time is calculated.** The daily target is the total minutes for unfinished tickets in a course divided by the calendar days left before the exam, rounded up. The calculation includes today and excludes exam day. For example, 180 minutes over three days gives a target of 60 minutes per day. The separate retake reserve is the time to review the entire course multiplied by the retake probability.
+
+### Storage and backups
+
+Your plan, checklist and language preference are saved automatically in `data/planner.sqlite3`. To back up your plan, stop the app and copy the `data/` folder. To move to another computer, copy the entire project folder, including `data/`. The destination computer also needs Python.
+
+When opening a plan from the older calendar-year version, the group “2026” appears as “2026–2027”. To move a January 2026 session, add the academic year “2025–2026” with an available period and select it under **Edit session**.
