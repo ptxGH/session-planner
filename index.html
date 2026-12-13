@@ -1,11 +1,198 @@
 <!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Зачётка · План подготовки</title>
 <style>
-:root{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#1c3130;background:#f8f8f3;accent-color:#19765c}*{box-sizing:border-box}body{margin:0}header{background:#173d35;color:white;padding:18px clamp(18px,4vw,70px);display:flex;align-items:center;justify-content:space-between}header b{font: bold 25px Georgia}header span{font-size:13px;color:#c7dfd3}main{display:grid;grid-template-columns:235px minmax(0,1fr);max-width:1380px;margin:auto;padding:40px 4vw;gap:40px}aside{border-right:1px solid #d5dad1;padding-right:24px}h1,h2,h3,p{margin:0 0 12px}h1{font:normal clamp(30px,4vw,54px)/1.1 Georgia,serif;overflow-wrap:anywhere}h2{font:normal 26px Georgia}h3{font-size:15px}p,small,summary{color:#546962}button,select,input,textarea{font:inherit}button{cursor:pointer;background:#fff;border:1px solid #c6d0c8;border-radius:8px;color:#253f36;padding:8px 12px}button:hover{background:#e8eee6}button.primary{background:#1d6b52;color:white;border-color:#1d6b52}button:disabled{opacity:.5}.stack{display:grid;gap:7px}.nav{text-align:left;overflow-wrap:anywhere}.active{background:#dcebdd;border-color:#83aa91}.row,.tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.spread{justify-content:space-between}.panel,details{background:#fff;border:1px solid #d4dacf;border-radius:14px;padding:20px;margin-top:18px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:20px 0}.stat{padding:16px;background:#e8eee5;border-radius:12px}.stat b{display:block;font:normal 27px Georgia;margin-bottom:5px}.stat small{font-size:12px}.item{display:flex;gap:12px;align-items:flex-start;padding:13px 0;border-bottom:1px solid #e3e7df}.item:last-child{border:0}.item label{flex:1;white-space:pre-wrap;overflow-wrap:anywhere}.item input{margin-top:5px}.done{color:#6b756d;text-decoration:line-through}button.link{border:0;background:transparent;color:#38725d;text-decoration:underline;font-size:13px;padding:4px}progress{width:100%;height:9px}.group{margin:20px 0 6px;font-weight:650}.hint{margin-top:10px;font-size:14px}.empty{padding:28px 0}.tools{margin:14px 0}.pill{font-size:12px;color:#4a665a}.ticket-list{margin-top:14px}dialog{border:1px solid #cbd4ca;border-radius:14px;color:inherit;width:min(560px,95vw);padding:24px;max-height:90vh}dialog::backdrop{background:#122c2466}form label{display:grid;gap:5px;margin:12px 0;color:#43594e}input:not([type=checkbox]),textarea,select{width:100%;background:#fff;color:inherit;border:1px solid #b9c9bf;border-radius:7px;padding:8px}textarea{resize:vertical;min-height:110px}.tools input,.tools select{width:auto;max-width:100%}#msg{color:#932f24;white-space:pre-wrap}#notice{position:fixed;bottom:15px;left:50%;transform:translateX(-50%);background:#173d35;color:white;border-radius:9px;padding:10px 18px;z-index:5}#notice:empty{display:none}summary{cursor:pointer}details p{margin:12px 0 0}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #2d886e} @media(max-width:760px){main{grid-template-columns:1fr;padding:20px;gap:20px}aside{border-right:0;border-bottom:1px solid #d5dad1;padding:0 0 15px}.stat{padding:10px}.stat b{font-size:21px}.panel{padding:14px}.item{flex-wrap:wrap}}
-header label{display:flex;align-items:center;gap:8px}header select{width:auto}@media(max-width:600px){#tagline{display:none}}
+:root {
+  color-scheme: light;
+  --bg:#f4f6fb; --paper:#fff; --ink:#19233b; --muted:#65718a; --line:#e4e8f1;
+  --accent:#3456de; --soft:#ecf0ff; --check:#10866b; --rail:248px;
+  font:15px/1.5 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+}
+:root.dark {
+  color-scheme:dark;
+  --bg:#101522; --paper:#191f30; --ink:#f2f4ff; --muted:#adb7d0; --line:#303951;
+  --accent:#9aacff; --soft:#263359; --check:#60ddbe;
+}
+* {box-sizing:border-box}
+body,h1,h2,p {margin:0}
+body {background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
+h1,h2,b,strong,button {overflow-wrap:anywhere}
+h1 {font-size:clamp(28px,2.7vw,39px);line-height:1.16;letter-spacing:-.042em}
+h2 {font-size:20px;letter-spacing:-.025em;line-height:1.25}
+small,.hint,.meta {font-size:13px;color:var(--muted)}
+svg {width:19px;height:19px;flex:none;vertical-align:middle}
+button,input,select,textarea {font:inherit;color:inherit}
+button,select,input[type=checkbox] {cursor:pointer}
+button,.row,.meta,.brand,.search,.settings label,.metric,.sessionTitle,.courseHeading {display:flex;align-items:center;gap:9px}
+.row,.meta,.sessionTitle {flex-wrap:wrap}
+.spread {justify-content:space-between}
+button {border:1px solid var(--line);border-radius:11px;padding:10px 15px;background:var(--paper);font-weight:550;font-size:14px;justify-content:center;line-height:1.35;transition:background .16s,box-shadow .16s,color .16s}
+button:hover {background:var(--soft);color:var(--accent)}
+button:active {transform:translateY(1px)}
+button:disabled {opacity:.55}
+button.primary {color:white;background:#3456de;border-color:transparent;box-shadow:0 3px 7px #183acc22}
+button.primary:hover {background:#2946c5}
+button.link,.iconBtn,.nav {border:0;background:transparent;color:var(--muted);padding:7px}
+button.link:hover,.iconBtn:hover,.nav:hover {color:var(--accent);background:var(--soft)}
+:focus-visible {outline:3px solid #759bff;outline-offset:3px}
+aside {position:fixed;inset:0 auto 0 0;width:var(--rail);background:var(--paper);border-right:1px solid var(--line);display:flex;flex-direction:column;padding:30px 18px 20px;z-index:3;overflow:auto}
+.brand {font-weight:760;font-size:22px;letter-spacing:-.055em;gap:12px;padding:0 9px}
+.logo {background:linear-gradient(145deg,#577aff,#2942ca);border-radius:12px;width:38px;height:38px;display:grid;place-items:center;box-shadow:0 4px 10px #3856d32b}
+.logo svg {color:white;width:27px;height:27px}
+#side {padding:39px 0 25px;flex:1}
+.kicker {font-size:11px;text-transform:uppercase;letter-spacing:.11em;font-weight:700;color:var(--muted)}
+#side .kicker {padding:0 10px 5px}
+.year {margin:17px 0 8px;display:flex;justify-content:space-between;width:100%;border:none;padding:7px 10px;font-weight:650}
+.year small {font-size:12px;font-weight:500;display:flex;align-items:center;gap:6px}
+.year svg {width:15px}
+.nav {width:100%;text-align:left;justify-content:flex-start;padding:12px 10px;margin-bottom:4px;gap:10px;font-weight:500}
+.nav.active {color:var(--accent);background:var(--soft);font-weight:650}
+#side .addYear {margin-top:22px;width:100%;border-style:dashed}
+.settings {display:grid;gap:10px;padding-top:17px;border-top:1px solid var(--line)}
+.settings label,.settings button {justify-content:flex-start;padding:8px 10px;font-size:14px;color:var(--muted)}
+.settings select {width:auto;padding:3px 0;border:none;color:var(--ink);margin-left:auto;background:var(--paper)}
+main {margin-left:var(--rail);padding:32px clamp(22px,4vw,70px) 65px;max-width:1580px}
+header {display:flex;align-items:center;justify-content:space-between;color:var(--muted);font-size:14px;margin-bottom:30px}
+header strong {color:var(--ink);font-weight:600}
+#menu,#veil {display:none}
+.sessionTitle {margin-bottom:9px}
+.sessionTitle .iconBtn {border:1px solid var(--line);background:var(--paper)}
+.meta svg {width:16px;height:16px}
+.stats {display:grid;grid-template-columns:1.65fr 1fr;gap:18px;margin:25px 0 30px}
+.panel,.next,.intro,.guide {background:var(--paper);border:1px solid var(--line);border-radius:20px;box-shadow:0 4px 14px #1a326004}
+.hero {position:relative;isolation:isolate;overflow:hidden;border-radius:20px;background:linear-gradient(115deg,#263bbb,#425df2 60%,#5676fa);color:white;display:flex;align-items:center;gap:clamp(18px,2.3vw,34px);padding:28px;min-height:180px}
+.wave {position:absolute;inset:auto 0 0 auto;width:68%;height:100%;z-index:-1;pointer-events:none}
+.ring {display:grid;place-items:center;position:relative;width:116px;aspect-ratio:1;flex:none;font-size:30px;font-weight:700;letter-spacing:-.05em}
+.ring svg {position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.hero .kicker {color:#dae4ff}
+.stat b {display:block;font-size:28px;letter-spacing:-.035em;margin:3px 0}
+.stat span {font-size:14px;font-weight:450;letter-spacing:0}
+.hero .metric {font-size:14px;color:#eef3ff;margin-top:8px}
+.next {display:flex;flex-direction:column;justify-content:center;gap:18px;padding:22px 24px;min-width:0}
+.next button {padding:0;border:0;text-align:left;justify-content:flex-start;gap:15px}
+.next button:hover {background:transparent}
+.next strong {display:block;font-size:17px;margin-bottom:6px}
+.dateTile {border-radius:14px;background:var(--soft);color:var(--accent);width:59px;padding:10px 4px;text-align:center;flex:none;font-size:12px;text-transform:uppercase}
+.dateTile b {display:block;font-size:24px;line-height:1.16}
+.next button>svg {margin-left:auto}
+.courses {margin:15px 0 20px;display:flex;gap:9px;flex-wrap:wrap}
+.courses button {padding:11px 15px;border-radius:12px}
+.courses .active {border-color:var(--accent);color:var(--accent);background:var(--soft)}
+.dot {width:9px;height:9px;border-radius:50%;flex:none;background:var(--color)}
+.panel {padding:25px 27px 12px}
+.courseHeading {gap:12px;min-width:0;flex:1}
+.courseHeading h2 {font-size:23px}
+.panel .meta {margin:9px 0 15px}
+.panel .meta span {display:inline-flex;align-items:center;gap:6px}
+.panel .meta span+span {margin-left:9px}
+.panel .row:has([data-act=retake]) {margin-bottom:12px}
+progress {display:block;width:100%;height:6px;appearance:none;border:0;background:var(--line);border-radius:8px;overflow:hidden;accent-color:var(--accent)}
+progress::-webkit-progress-bar {background:var(--line)}
+progress::-webkit-progress-value {background:var(--accent);border-radius:8px}
+progress::-moz-progress-bar {background:var(--accent)}
+.tools {display:flex;align-items:center;gap:12px;justify-content:space-between;padding:22px 0 15px;flex-wrap:wrap}
+input:not([type=checkbox]),textarea,select,.search {border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--paper);width:100%;min-width:0}
+.search {flex:1;max-width:380px;color:var(--muted);padding:0 12px}
+.search input[type=search] {border:0;padding:9px 0;color:var(--ink);outline:none}
+.search:focus-within {border-color:var(--accent)}
+.tools select {width:auto;font-size:14px}
+.item {display:flex;align-items:center;gap:15px;padding:17px 0;border-top:1px solid var(--line)}
+.item label {flex:1;min-width:0;cursor:pointer;white-space:pre-wrap;overflow-wrap:anywhere}
+.item input {appearance:none;border:1.6px solid #aeb8cf;width:22px;height:22px;flex:none;border-radius:7px;margin:0;display:grid;place-items:center}
+.item input:checked {background:var(--check);border-color:var(--check)}
+.item input:checked:after {content:"";width:9px;height:5px;border:solid var(--paper);border-width:0 0 2px 2px;transform:translateY(-1px) rotate(-45deg)}
+.done {text-decoration:line-through;color:var(--muted)}
+.pill {font-size:13px;white-space:nowrap;color:var(--muted);font-variant-numeric:tabular-nums}
+.item .iconBtn svg {width:16px}
+.empty {text-align:center;padding:35px 8px;color:var(--muted)}
+.intro {padding:clamp(30px,5vw,72px);min-height:330px;align-items:flex-start;flex-direction:column;justify-content:center;gap:22px;border:none}
+.intro h1 {font-size:clamp(35px,4.1vw,58px);max-width:630px}
+.intro p {max-width:425px;color:#e3eaff;font-size:17px}
+.intro button {color:#243fc6;border:0;background:white;padding:14px 20px}
+.guide {display:grid;grid-template-columns:repeat(3,1fr);margin-top:22px;padding:28px 0}
+.guide section {padding:0 28px}
+.guide section+section {border-left:1px solid var(--line)}
+.guide svg {color:var(--accent);width:26px;height:26px;margin-bottom:13px}
+.guide p {font-size:14px;color:var(--muted);margin-top:7px}
+dialog {width:min(510px,94vw);padding:28px;max-height:90dvh;border:1px solid var(--line);border-radius:21px;color:var(--ink);background:var(--paper);box-shadow:0 20px 70px #08143633}
+dialog::backdrop,#veil {background:#10182f73;backdrop-filter:blur(4px)}
+form label {display:grid;gap:6px;margin:16px 0;font-size:14px;font-weight:550}
+form input,textarea,form select {font-size:16px;font-weight:400}
+textarea {min-height:175px;resize:vertical}
+#fields {margin:18px 0}
+#fields .link,#msg {color:#e2495b}
+#msg {margin-bottom:12px}
+form>.row {justify-content:flex-end;flex-direction:row-reverse}
+#notice:not(:empty) {position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:13px 20px;border-radius:13px;z-index:5}
+@media(max-width:1120px){
+  :root {--rail:215px}
+  .hero:not(.intro) {padding:20px;gap:15px}
+  .ring {width:90px;font-size:24px}
+  .stats {grid-template-columns:1.35fr 1fr}
+  .next {padding:18px}
+  .courseHeading {flex-basis:100%}
+}
+@media(max-width:920px){
+  aside {display:none;width:min(310px,86vw)}
+  .expanded aside {display:flex}
+  .expanded #veil {display:block;position:fixed;inset:0;z-index:2}
+  main {margin:0;padding-top:16px}
+  #menu {display:flex;color:var(--ink)}
+  header {margin-bottom:24px}
+}
+@media(max-width:680px){
+  main {padding:14px 15px 45px}
+  .stats,.guide {grid-template-columns:1fr;gap:12px}
+  .stats {margin:18px 0}
+  .hero:not(.intro) {min-height:148px}
+  .intro {padding:25px}
+  .next {gap:10px}
+  .next strong {font-size:16px}
+  .panel {padding:18px 15px 8px}
+  .panel .meta span+span {margin-left:0}
+  .item {gap:9px}
+  .item .iconBtn {padding:4px}
+  button {padding:10px 11px;font-size:13px}
+  .guide section+section {border:none;margin-top:14px}
+  .search {min-width:100%}
+  .guide svg {float:left;margin-right:14px}
+  .guide p {margin-left:40px}
+  .stat b {font-size:24px}
+  #crumb {display:none}
+  .sessionTitle h1 {flex:1;min-width:0}
+  .pill {font-size:12px}
+}
+@media(max-width:680px){
+  .courses {flex-wrap:nowrap;overflow-x:auto;padding-bottom:5px;margin-bottom:12px}
+  .courses button {flex:none;max-width:90%}
+  .courses small {white-space:nowrap}
+  .hero .wave {opacity:.55}
+  .hero:not(.intro) {padding:16px}
+  .hero .metric {font-size:13px}
+  .ring {width:80px;font-size:22px}
+  .panel .tools {gap:8px;padding:15px 0}
+  .tools .search {min-width:120px}
+  .tools select {max-width:47%;padding:10px 6px}
+}
+@media(max-width:380px){
+  .panel .row .row {width:100%}
+  .panel .row .row button {padding:10px 7px;font-size:12px}
+}
 </style>
-<header><b id="brand">Зачётка</b><span id="tagline">План подготовки к сессии</span>
-<label><span id="languageLabel">Язык</span> <select id="language" disabled><option value="ru" lang="ru">Русский</option><option value="en" lang="en">English</option></select></label></header>
-<main><aside id="side"></aside><section id="view">Загрузка плана…</section></main>
+<body>
+<div id="veil"></div>
+<aside id="rail">
+  <div class="brand"><span class="logo" id="logo"></span><span id="brand">Зачётка</span></div>
+  <nav id="side"></nav>
+  <div class="settings">
+    <button class="link" id="theme"></button>
+    <label><span id="globe"></span><span id="languageLabel">Язык</span>
+      <select id="language" disabled><option value="ru" lang="ru">Русский</option><option value="en" lang="en">English</option></select>
+    </label>
+  </div>
+</aside>
+<main>
+  <header><button id="menu" class="link" aria-controls="rail" aria-expanded="false">Меню</button><strong id="crumb"></strong><span id="today"></span></header>
+  <section id="view">Загрузка плана…</section>
+</main>
 <dialog id="modal"><form id="form"><h2 id="caption"></h2><div id="fields"></div><p id="msg" role="alert"></p><div class="row"><button class="primary" id="submit">Сохранить</button><button type="button" id="cancel">Отмена</button></div></form></dialog><div id="notice" role="status"></div><input hidden type="file" id="file" accept=".pdf,.docx">
 <script>
 'use strict';
@@ -47,26 +234,6 @@ function currentAcademicStart(today=new Date()){
 function yearSelect(years,selected){
  return '<label>'+tr('Учебный год', 'Academic year')+'<select name="year">'+years.map(year=>'<option value="'+year+'" '+(year===selected?'selected':'')+'>'+academicLabel(year)+'</option>').join('')+'</select></label>'
 }
-function render(){
- document.documentElement.lang=state.language||'ru';
- document.title=tr('Зачётка · План подготовки','Session Planner · Study plan');
- $('brand').textContent=tr('Зачётка','Session Planner');
- $('tagline').textContent=tr('План подготовки к сессии','Exam preparation planner');
- $('languageLabel').textContent=tr('Язык','Language');
- $('cancel').textContent=tr('Отмена','Cancel');
- $('language').value=document.documentElement.lang;
- $('language').disabled=busy;
- const s=session(),c=course();
- $('side').innerHTML='<div class="row spread"><h2>'+tr('Сессии', 'Sessions')+'</h2>'+btn('year',tr('+ Учебный год', '+ Academic year'))+'</div>'+[...state.years].sort((a,b)=>b.year-a.year).map(y=>{
- const ss=state.sessions.filter(x=>x.year===y.year);
- return '<div class="group row spread">'+academicLabel(y.year)+btn('yearEdit',ss.length+' / '+y.periods+' '+tr('периодов', 'periods'),y.year,'link')+'</div><div class="stack">'+ss.map(x=>btn('selectS',x.name,x.id,'nav '+(sid===x.id?'active':''))).join('')+(ss.length<y.periods?btn('session',tr('+ Сессия', '+ Session'),y.year,'nav'):'')+'</div>'}).join('');
- if(!s){$('view').innerHTML='<h1>'+tr('План подготовки', 'Study plan')+'</h1><p class="empty">'+(state.years.length?tr('Добавьте сессию в нужный учебный год.', 'Add a session to the appropriate academic year.'):tr('Выберите учебный год и укажите, сколько сессий запланировано.', 'Choose an academic year and set the number of planned sessions.'))+'</p>'+(!state.years.length?btn('year',tr('Добавить учебный год', 'Add academic year'),'','primary'):'');return}
- const all=s.courses.flatMap(x=>x.tickets),total=sum(s.courses,remaining);
- $('view').innerHTML='<h1>'+esc(s.name)+'</h1><div class="hint">'+academicLabel(s.year)+' '+tr('учебный год', 'academic year')+' · '+(s.start?dateLabel(s.start)+' — '+dateLabel(s.end):tr('Даты пока не указаны', 'Dates not set'))+' · '+btn('sessionEdit',tr('Изменить сессию', 'Edit session'),'','link')+'</div><div class="stats">'+stat(sum(s.courses,x=>x.tickets.filter(t=>completed(x,t)).length)+' / '+all.length,tr('Билетов пройдено', 'Tickets completed'))+stat(time(total),tr('Осталось по сессии', 'Study time remaining'))+stat(s.courses.length,tr('Курсов в сессии', 'Courses in session'))+'</div><div class="row spread"><h2>'+tr('Курсы', 'Courses')+'</h2>'+btn('course',tr('+ Курс', '+ Course'))+'</div><div class="row">'+s.courses.map(x=>btn('selectC',x.name,x.id,x.id===cid?'active':'')).join('')+'</div>'+
- (c?courseView(c):'<p class="empty">'+tr('Добавьте курс и дату экзамена.', 'Add a course and its exam date.')+'</p>');
- if(c)drawTickets()
-}
-function stat(v,label){return '<div class="stat"><b>'+v+'</b><small>'+label+'</small></div>'}
 function estimateMinutes(text){
  const body=text.replace(/^\s*(?:(?:экзаменационный\s+)?билет|(?:exam\s+)?ticket)\s*[№#]?\s*\d+\s*[:.\-–—]?/i,'').trim();
  const questions=body.split(/\n+|\?+/).filter(part=>part.trim()).length||1;
@@ -81,16 +248,167 @@ function retakeControls(c){
  const info=c.retake?tr('Экзамен','Exam')+' '+dateLabel(c.exam)+' · '+tr('Пройдено к экзамену','Completed for the original exam')+': '+c.tickets.filter(t=>t.done).length+'/'+c.tickets.length:'';
  return '<div class="row"><small>'+info+'</small>'+btn('retake',action)+'</div>';
 }
+const paths = {
+  logo:'M3 6l9-4 9 4-9 4z M3 11l9 4 9-4 M3 16l9 4 9-4',
+  calendar:'M5 5h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V7q0-2 2-2z M7 3v4m10-4v4M3 10h18M8 15h2m4 0h2',
+  clock:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 7v5l3 2',
+  edit:'M4 16L16 4q2-2 4 0t0 4L8 20l-5 1zM14 6l4 4',
+  search:'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0m-2 5 6 6',
+  upload:'M4 14v5q0 2 2 2h12q2 0 2-2v-5M12 15V3m-5 5 5-5 5 5',
+  book:'M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14',
+  moon:'M21 14A9 9 0 0 1 10 3a9 9 0 1 0 11 11z',
+  sun:'M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1',
+  globe:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M2 12h20M12 2c-6 5-6 15 0 20 6-5 6-15 0-20',
+  arrow:'M9 5l7 7-7 7', menu:'M3 6h18M3 12h18M3 18h18',
+  list:'M9 6h12M9 12h12M9 18h12M3 6h1M3 12h1M3 18h1',
+  check:'M3 12l6 6L21 5'
+};
+function icon(key){
+  return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[key]}"/></svg>`;
+}
+function iconButton(action,label,id=''){
+  return `<button class="iconBtn" type="button" aria-label="${esc(label)}" title="${esc(label)}" data-act="${action}" data-id="${esc(id)}">${icon('edit')}</button>`;
+}
+const wave = `<svg class="wave" viewBox="0 0 500 240" preserveAspectRatio="none" aria-hidden="true">
+  <defs><linearGradient id="tint"><stop stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#93f8f2" stop-opacity=".58"/></linearGradient></defs>
+  <g fill="none" stroke="url(#tint)" stroke-width="1.1">
+  ${Array.from({length:38},(_,i)=>`<path d="M0 ${100+i*4} C220 ${390-i*6} 325 ${-130+i*12} 510 ${65+i*4}"/>`).join('')}
+  </g></svg>`;
+const locale=()=>tr('ru-RU','en-GB');
+const due=c=>c.retake||c.exam;
+const countDone=c=>c.tickets.filter(t=>completed(c,t)).length;
+function navigation(){
+  const years=[...state.years].sort((a,b)=>b.year-a.year);
+  return '<div class="kicker">'+tr('Мои сессии','My sessions')+'</div>'+years.map(y=>{
+    const sessions=state.sessions.filter(s=>s.year===y.year);
+    const title=tr('Настроить периоды','Edit periods');
+    return `<button class="year" data-act="yearEdit" data-id="${y.year}" title="${title}">
+      ${academicLabel(y.year)} <small>${sessions.length} / ${y.periods} ${icon('edit')}</small></button>
+      ${sessions.map(s=>`<button class="nav ${s.id===sid?'active':''}" data-act="selectS" data-id="${s.id}">${icon('book')}<span>${esc(s.name)}</span></button>`).join('')}
+      ${sessions.length<y.periods?btn('session',tr('+ Сессия','+ Session'),y.year,'nav'):''}`;
+  }).join('')+btn('year',tr('+ Учебный год','+ Academic year'),'','addYear');
+}
+function intro(){
+  const year=state.years.find(y=>!state.sessions.some(s=>s.year===y.year));
+  const steps=[
+    ['calendar',tr('Расписание','Schedule'),tr('Укажите сроки сессии и даты экзаменов по курсам.','Set session dates and schedule your exams.')],
+    ['upload',tr('Импорт билетов','Ticket import'),tr('Загрузите PDF или DOCX либо введите вопросы вручную.','Import a PDF or DOCX, or enter questions by hand.')],
+    ['check',tr('План на день','Daily target'),tr('Отмечайте выученное и следите за оставшейся нагрузкой.','Mark tickets complete and track your remaining study time.')]
+  ];
+  return `<div class="hero intro">${wave}
+    <h1>${year?tr('Добавьте сессию','Add a session'):tr('План подготовки к сессии','Plan your exam preparation')}</h1>
+    <p>${year?academicLabel(year.year)+' · '+tr('Укажите название сессии. Даты можно выбрать позже.','Name your session. You can set the dates later.'):tr('Выберите учебный год и укажите, сколько сессий запланировано.','Choose your academic year and the number of exam periods.')}</p>
+    ${year?btn('session',tr('Создать сессию','Create session'),year.year):btn('year',tr('Добавить учебный год','Add academic year'))}
+  </div><div class="guide">${steps.map(([symbol,title,copy])=>`<section>${icon(symbol)}<h2>${title}</h2><p>${copy}</p></section>`).join('')}</div>`;
+}
+function overview(s){
+  const done=sum(s.courses,countDone),total=sum(s.courses,c=>c.tickets.length);
+  const percent=total?Math.round(done*100/total):0;
+  const upcoming=s.courses.filter(c=>due(c)>=localDate()).sort((a,b)=>due(a).localeCompare(due(b)))[0];
+  let next=tr('Предстоящих экзаменов нет','No upcoming exams');
+  if(upcoming){
+    const examDate=new Date(stamp(due(upcoming)));
+    const month=examDate.toLocaleDateString(locale(),{month:'short',timeZone:'UTC'});
+    next=`<button data-act="selectC" data-id="${upcoming.id}">
+      <span class="dateTile"><b>${examDate.getUTCDate()}</b>${month}</span>
+      <span><strong>${esc(upcoming.name)}</strong><small>${upcoming.retake?tr('Пересдача','Retake'):tr('Экзамен','Exam')} · ${dateLabel(due(upcoming))}</small></span>${icon('arrow')}</button>`;
+  }
+  return `<div class="stats">
+    <div class="hero">${wave}
+      <div class="ring"><svg viewBox="0 0 100 100" aria-hidden="true">
+        <circle cx="50" cy="50" r="44" stroke="#ffffff36" stroke-width="8" fill="none"/>
+        <circle cx="50" cy="50" r="44" stroke="#88f5df" stroke-width="8" fill="none"
+          pathLength="100" stroke-dasharray="${percent} 100" stroke-linecap="${percent?'round':'butt'}"/>
+      </svg>${percent}%</div>
+      <div class="stat"><div class="kicker">${tr('Прогресс сессии','Session progress')}</div>
+        <b>${done} / ${total}</b><span>${tr('Билетов пройдено','Tickets completed')}</span>
+        <div class="metric">${icon('clock')}${tr('Осталось','Remaining')} · ${time(sum(s.courses,remaining))}</div>
+      </div>
+    </div>
+    <div class="next"><div class="kicker">${tr('Ближайший экзамен','Next exam')}</div>${next}</div>
+  </div>`;
+}
+function render(){
+  document.documentElement.lang=state.language||'ru';
+  document.documentElement.classList.toggle('dark',state.theme==='dark');
+  document.title=tr('Зачётка · План подготовки','Session Planner · Study plan');
+  $('brand').textContent=tr('Зачётка','Session Planner');
+  $('languageLabel').textContent=tr('Язык','Language');
+  $('cancel').textContent=tr('Отмена','Cancel');
+  $('language').value=document.documentElement.lang;
+  $('language').disabled=busy;
+  $('theme').innerHTML=state.theme==='dark'?icon('sun')+tr('Светлая тема','Light mode'):icon('moon')+tr('Тёмная тема','Dark mode');
+  $('menu').innerHTML=icon('menu')+tr('Меню','Menu');
+  $('today').textContent=new Date().toLocaleDateString(locale(),{weekday:'short',day:'numeric',month:'long',year:'numeric'});
+  $('side').innerHTML=navigation();
+  const s=session(),c=course();
+  $('crumb').textContent=s?tr('Учебный год ','Academic year ')+academicLabel(s.year):tr('Начало работы','Getting started');
+  if(!s){$('view').innerHTML=intro();return}
+  const colors=['#5272fa','#13a884','#ef8b45','#b577e3','#e65d80'];
+  $('view').innerHTML=`
+    <div class="sessionTitle"><h1>${esc(s.name)}</h1>${iconButton('sessionEdit',tr('Изменить сессию','Edit session'))}</div>
+    <div class="meta">${icon('calendar')}${s.start?dateLabel(s.start)+' — '+dateLabel(s.end):tr('Даты пока не указаны','Dates not set')}</div>
+    ${overview(s)}
+    <div class="row spread"><h2>${tr('Курсы','Courses')} <small>· ${s.courses.length}</small></h2>
+      ${btn('course',tr('+ Курс','+ Course'),'',c?'link':'primary')}</div>
+    <div class="courses">${s.courses.map((x,i)=>`<button data-act="selectC" data-id="${x.id}" aria-pressed="${cid===x.id}" class="${cid===x.id?'active':''}">
+      <span class="dot" style="--color:${colors[i%colors.length]}"></span>${esc(x.name)} <small>${countDone(x)}/${x.tickets.length}</small></button>`).join('')}</div>
+    ${c?courseView(c):'<div class="panel empty">'+tr('Добавьте курс и дату первого экзамена.','Add a course and its exam date.')+'</div>'}`;
+  if(c)drawTickets();
+}
 function courseView(c){
- const rem=remaining(c),done=c.tickets.filter(t=>completed(c,t)).length;
- const days=Math.round((stamp(c.retake||c.exam)-stamp(localDate()))/86400000);
- const pace=!rem?'':days>0?' · '+time(Math.ceil(rem/days))+' '+tr('в день','per day'):days===0?' · '+tr('Сегодня','Due today'):' · '+tr('Дата прошла','Date has passed');
- return '<article class="panel"><div class="row spread"><h2>'+esc(c.name)+'</h2>'+btn('courseEdit',tr('Настройки курса', 'Course settings'))+'</div><p>'+(c.retake?tr('Пересдача','Retake'):tr('Экзамен','Exam'))+' '+dateLabel(c.retake||c.exam)+' · '+tr('Осталось', 'Remaining')+' '+time(rem)+pace+'</p><progress value="'+done+'" max="'+(c.tickets.length||1)+'"></progress>'+retakeControls(c)+'<p class="hint">'+tr('Время приблизительное: учитываются объём текста и количество пунктов билета.','Study time is approximate and uses the length and number of parts of each ticket.')+'</p><div class="tools">'+btn('ticket',tr('+ Билет', '+ Ticket'),'','primary')+btn('import',tr('Импорт PDF / DOCX', 'Import PDF / DOCX'))+'</div><div class="tools"><input type="search" id="search" aria-label="'+tr('Поиск по билетам', 'Search tickets')+'" placeholder="'+tr('Поиск по билетам', 'Search tickets')+'" value="'+esc(query)+'"><select id="filter" aria-label="'+tr('Статус билета', 'Ticket status')+'">'+[['all',tr('Все билеты', 'All tickets')],['open',tr('К изучению', 'To study')],['done',tr('Пройдены', 'Completed')]].map(([v,t])=>'<option value="'+v+'" '+(v===filter?'selected':'')+'>'+t+'</option>').join('')+'</select></div><div id="tickets"></div></article>'
+  const rem=remaining(c),days=Math.round((stamp(due(c))-stamp(localDate()))/86400000);
+  const pace=days>0?time(Math.ceil(rem/days))+' '+tr('в день','per day'):days===0?tr('Сегодня','Due today'):tr('Дата прошла','Date has passed');
+  const search=tr('Поиск по билетам','Search tickets');
+  const filters=[['all',tr('Все билеты','All tickets')],['open',tr('К изучению','To study')],['done',tr('Пройдены','Completed')]];
+  return `<article class="panel">
+    <div class="row spread">
+      <div class="courseHeading"><h2>${esc(c.name)}</h2>${iconButton('courseEdit',tr('Настройки курса','Course settings'))}</div>
+      <div class="row"><button data-act="import">${icon('upload')}${tr('Импорт PDF / DOCX','Import PDF / DOCX')}</button>
+      ${btn('ticket',tr('+ Билет','+ Ticket'),'','primary')}</div>
+    </div>
+    <div class="meta">
+      <span>${icon('calendar')}${c.retake?tr('Пересдача','Retake'):tr('Экзамен','Exam')} · ${dateLabel(due(c))}</span>
+      <span>${icon('clock')}${tr('Осталось','Remaining')} · ${time(rem)}</span>
+      ${rem?`<span>${icon('list')}${pace}</span>`:''}
+    </div>
+    ${retakeControls(c)}
+    <progress aria-label="${tr('Прогресс курса','Course progress')}" value="${countDone(c)}" max="${c.tickets.length||1}"></progress>
+    <div class="tools">
+      <label class="search">${icon('search')}<input type="search" id="search" aria-label="${search}" placeholder="${search}" value="${esc(query)}"></label>
+      <select id="filter" aria-label="${tr('Статус билета','Ticket status')}">
+        ${filters.map(([v,t])=>`<option value="${v}" ${v===filter?'selected':''}>${t}</option>`).join('')}
+      </select>
+    </div>
+    <div id="tickets"></div>
+  </article>`;
 }
 function drawTickets(){
- const list=course().tickets.filter(t=>(filter==='all'||(filter==='done')===completed(course(),t))&&t.text.toLowerCase().includes(query.toLowerCase()));
- $('tickets').innerHTML=list.map(t=>'<div class="item"><input type="checkbox" id="t'+t.id+'" data-toggle="'+t.id+'" '+(completed(course(),t)?'checked':'')+'><label for="t'+t.id+'" class="'+(completed(course(),t)?'done':'')+'">'+esc(t.text)+'</label><span class="pill">'+ '≈ '+time(estimateMinutes(t.text))+'</span>'+btn('ticketEdit',tr('Изменить', 'Edit'),t.id,'link')+'</div>').join('')||'<p class="hint">'+(course().tickets.length?tr('Подходящих билетов нет.', 'No matching tickets.'):tr('Добавьте первый билет или загрузите список из файла.', 'Add your first ticket or import a list from a file.'))+'</p>'
+  const c=course();
+  const list=c.tickets.filter(t=>(filter==='all'||(filter==='done')===completed(c,t))&&t.text.toLowerCase().includes(query.toLowerCase()));
+  const hint=tr('Оценка по длине текста и количеству вопросов','Estimated from text length and question count');
+  $('tickets').innerHTML=list.map(t=>{
+    const done=completed(c,t);
+    return `<div class="item"><input type="checkbox" id="t${t.id}" data-toggle="${t.id}" ${done?'checked':''}>
+      <label for="t${t.id}" class="${done?'done':''}">${esc(t.text)}</label>
+      <span class="pill" title="${hint}">≈ ${time(estimateMinutes(t.text))}</span>
+      ${iconButton('ticketEdit',tr('Изменить','Edit'),t.id)}</div>`;
+  }).join('')||'<p class="empty">'+(c.tickets.length?tr('Подходящих билетов нет.','No matching tickets.'):tr('Добавьте первый билет или загрузите список из файла.','Add your first ticket or import a list from a file.'))+'</p>';
 }
+function menu(open){
+  document.body.classList.toggle('expanded',open);
+  $('menu').setAttribute('aria-expanded',String(open));
+}
+$('menu').onclick=()=>menu(true);
+$('veil').onclick=()=>menu(false);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')menu(false)});
+$('theme').onclick=async()=>{
+  try{await change(d=>{d.theme=d.theme==='dark'?'light':'dark'})}
+  catch(err){notify(err.message)}
+};
+
+$('logo').innerHTML=icon('logo');
+$('globe').innerHTML=icon('globe');
 function modal(title,html,callback,ok=tr('Сохранить', 'Save')){
  $('caption').textContent=title;$('fields').innerHTML=html;$('msg').textContent='';$('submit').textContent=ok;submitForm=callback;$('modal').showModal()
 }
@@ -101,8 +419,16 @@ function resetFilters(){query='';filter='all'}
 document.addEventListener('click',async e=>{
  const b=e.target.closest('[data-act]');if(!b||busy)return;
  const a=b.dataset.act,id=b.dataset.id,c=course(),s=session();
+ if(b.closest('aside'))menu(false);
  if(a==='selectS'){sid=id;cid=session().courses[0]?.id;resetFilters();render()}
- if(a==='selectC'){cid=id;resetFilters();render()}
+ if(a==='selectC'){
+   const fromUpcoming=Boolean(b.closest('.next'));
+   cid=id;
+   resetFilters();
+   render();
+   document.querySelector('.courses .active')?.scrollIntoView({block:'nearest',inline:'nearest'});
+   if(fromUpcoming)document.querySelector('.panel')?.scrollIntoView({block:'start'});
+ }
  if(a==='year'||a==='yearEdit'){
  const y=state.years.find(x=>x.year===+id);
  const current=currentAcademicStart();
@@ -181,4 +507,4 @@ $('file').onchange=async e=>{
  }catch(err){notify(err.message)}
 };
 (async()=>{try{const data=await api('state');state=data.state;rev=data.rev;sid=state.sessions[0]?.id;cid=session()?.courses[0]?.id;render()}catch(err){$('view').textContent=tr('Не удалось открыть план.', 'Could not open the plan.')+' '+err.message}})();
-</script></html>
+</script></body></html>
