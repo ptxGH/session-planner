@@ -17,7 +17,9 @@ from zipfile import ZipFile
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / "vendor"))
 APP_DIR = Path(sys.executable).parent if getattr(sys, "frozen", False) else ROOT
-DB = APP_DIR / "data" / "planner.sqlite3"
+DESKTOP = sys.platform == "darwin" and "--mac-app" in sys.argv
+DATA_DIR = Path.home() / "Library/Application Support/SessionPlanner" if DESKTOP else APP_DIR / "data"
+DB = DATA_DIR / "planner.sqlite3"
 TOKEN = secrets.token_urlsafe(24)
 INITIAL = {"years": [], "sessions": []}
 LIMIT = 16 * 1024 * 1024
@@ -176,7 +178,7 @@ class Handler(BaseHTTPRequestHandler):
 def main():
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(errors="replace")
-    DB.parent.mkdir(exist_ok=True)
+    DB.parent.mkdir(parents=True, exist_ok=True)
     with sqlite3.connect(DB) as db:
         db.execute("CREATE TABLE IF NOT EXISTS plan(id INTEGER PRIMARY KEY, rev INTEGER, body TEXT)")
         db.execute("INSERT OR IGNORE INTO plan VALUES(1, 0, ?)", (json.dumps(INITIAL),))
@@ -184,7 +186,14 @@ def main():
         server.address = "127.0.0.1:" + str(server.server_port)
         url = "http://" + server.address + "/" + TOKEN + "/"
         print("Open in browser / Откройте в браузере:", url, "\nPress Ctrl+C to exit / Для завершения нажмите Ctrl+C.", flush=True)
-        if not os.environ.get("PLANNER_NO_BROWSER"):
+        if DESKTOP:
+            # The native window owns the pipe. EOF also stops the server if it crashes.
+            def watch_window():
+                sys.stdin.buffer.read()
+                server.shutdown()
+
+            threading.Thread(target=watch_window, daemon=True).start()
+        elif not os.environ.get("PLANNER_NO_BROWSER"):
             threading.Timer(0.3, webbrowser.open, args=(url,)).start()
         try:
             server.serve_forever()

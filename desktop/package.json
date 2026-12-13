@@ -1,0 +1,7 @@
+{
+  "name": "session-planner",
+  "productName": "Session Planner",
+  "version": "1.2.0",
+  "private": true,
+  "main": "main.js"
+}

@@ -4,11 +4,15 @@
 
 ## Русский
 
-**Зачётка** — автономный планировщик подготовки к университетским экзаменам. Соберите билеты по курсам, отмечайте выученные и следите за тем, сколько минут в день нужно заниматься до экзамена. Приложение открывается в браузере и хранит план на вашем компьютере.
+**Зачётка** — автономный планировщик подготовки к университетским экзаменам. Соберите билеты по курсам, отмечайте выученные и следите за тем, сколько минут в день нужно заниматься до экзамена. Приложение хранит план на вашем компьютере.
 
 ### Готовая программа
 
-[Скачайте архив для своей системы](https://github.com/ptxGH/session-planner/releases/latest), распакуйте его целиком в папку с правом записи и запустите `SessionPlanner.exe` в Windows или `./SessionPlanner` из терминала в macOS и Linux. Python уже включён в сборку. Сохраняйте папку `_internal` рядом с программой. Для обновления остановите приложение и перенесите папку `data` в новую версию.
+[Скачайте архив для своей системы](https://github.com/ptxGH/session-planner/releases/latest) и распакуйте его целиком в папку с правом записи. Python уже включён в сборку. Для обновления в Windows и Linux закройте программу и перенесите папку `data` в новую версию.
+
+В сборках с графическим окном для Windows и Linux откройте двойным щелчком **SessionPlanner.exe** или **SessionPlanner** соответственно. Служебный файл `PlannerEngine` запускается автоматически. В Linux нужен графический сеанс с GTK 3 и поддержкой песочницы Chromium. При необходимости разрешите выполнение файла в его свойствах.
+
+В macOS выберите **arm64** для Apple Silicon или **x64** для Intel. Перенесите **Session Planner.app** в «Программы» и откройте двойным щелчком. Приложение не прошло нотариальную проверку Apple. При обновлении с версии 1.1 перенесите файл `data/planner.sqlite3` в `~/Library/Application Support/SessionPlanner/` до первого запуска. Создайте папку, если её ещё нет.
 
 ### Запуск из исходного кода
 
@@ -36,17 +40,21 @@
 
 ### Хранение и перенос
 
-План, отметки и выбранный в верхней панели язык автоматически сохраняются в `data/planner.sqlite3`. Для резервной копии остановите программу и скопируйте папку `data/`. Для переноса на другой компьютер скопируйте всю папку проекта вместе с `data/`. На новом компьютере также понадобится Python.
+План, отметки и выбранный в верхней панели язык автоматически сохраняются в `data/planner.sqlite3`. Для резервной копии остановите программу и скопируйте папку `data/`. Для переноса на другой компьютер скопируйте всю папку проекта вместе с `data/`. Python нужен только при запуске из исходников.
 
 При обновлении старого плана с календарными годами группа «2026» отображается как «2026–2027». Чтобы перенести январскую сессию 2026 года, добавьте учебный год «2025–2026» со свободным периодом и выберите его через **Изменить сессию**.
 
 ## English
 
-**Session Planner** is an offline study planner for university exams. Organize exam tickets by course, check off the ones you have studied, and see how many minutes a day you need before each exam. The app runs in your browser and saves your plan on your computer.
+**Session Planner** is an offline study planner for university exams. Organize exam tickets by course, check off the ones you have studied, and see how many minutes a day you need before each exam. The app saves your plan on your computer.
 
 ### Ready-to-run downloads
 
-[Download the archive for your system](https://github.com/ptxGH/session-planner/releases/latest). Extract everything to a writable folder and run `SessionPlanner.exe` on Windows or `./SessionPlanner` from a terminal on macOS and Linux. Python is bundled. Keep the `_internal` folder next to the executable. To upgrade, stop the app and copy your `data` folder into the new version.
+[Download the archive for your system](https://github.com/ptxGH/session-planner/releases/latest) and extract everything to a writable folder. Python is bundled. To upgrade on Windows and Linux, close the app and copy your `data` folder into the new version.
+
+For desktop builds, double-click **SessionPlanner.exe** on Windows or **SessionPlanner** on Linux. The app starts `PlannerEngine` automatically. Linux requires a desktop session with GTK 3 and Chromium sandbox support. If needed, allow execution in the file properties.
+
+On macOS, choose **arm64** for Apple Silicon or **x64** for Intel. Move **Session Planner.app** to Applications and double-click it. The app is not notarized by Apple. To upgrade from version 1.1, copy `data/planner.sqlite3` into `~/Library/Application Support/SessionPlanner/` before first launch. Create the folder if needed.
 
 ### Running from source
 
@@ -74,6 +82,6 @@ Study time is estimated automatically at eight minutes per part for up to five p
 
 ### Storage and backups
 
-Your plan, checklist and language preference are saved automatically in `data/planner.sqlite3`. To back up your plan, stop the app and copy the `data/` folder. To move to another computer, copy the entire project folder, including `data/`. The destination computer also needs Python.
+Your plan, checklist and language preference are saved automatically in `data/planner.sqlite3`. To back up your plan, stop the app and copy the `data/` folder. To move to another computer, copy the entire project folder, including `data/`. Only source builds require a separate Python installation.
 
 When opening a plan from the older calendar-year version, the group “2026” appears as “2026–2027”. To move a January 2026 session, add the academic year “2025–2026” with an available period and select it under **Edit session**.

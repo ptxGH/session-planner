@@ -49,6 +49,15 @@ def main():
     name = f"SessionPlanner-{system}-{arch}"
     out = Path("dist").resolve()
     with tempfile.TemporaryDirectory() as temp:
+        if system == "macOS":
+            subprocess.run(["bash", "macos/build.sh"], check=True)
+            archive = out / (name + ".zip")
+            subprocess.run(["ditto", "-x", "-k", str(archive), temp], check=True)
+            app = Path(temp) / "Session Planner.app"
+            subprocess.run(["codesign", "--verify", "--deep", "--strict", str(app)], check=True)
+            check(app / "Contents/Resources/engine/SessionPlanner")
+            print("Verified", archive)
+            return
         subprocess.run([sys.executable, "-m", "PyInstaller", "--noconfirm", "--clean",
                         "--paths", "vendor", "--add-data", "index.html:.",
                         "--workpath", temp, "--specpath", ".", "--distpath", temp + "/dist",
@@ -58,12 +67,18 @@ def main():
             shutil.copy(file, folder)
         shutil.copy(Path(sys.base_prefix) / "LICENSE.txt" if os.name == "nt" else
                     Path(os.__file__).parent / "LICENSE.txt", folder / "Python-LICENSE.txt")
+        executable = "SessionPlanner"
+        if system in ("Windows", "Linux"):
+            from desktop.package_desktop import package
+            target = "win32" if system == "Windows" else "linux"
+            package(folder, f"{target}-{arch}", Path(temp))
+            executable = "PlannerEngine.exe" if system == "Windows" else "PlannerEngine"
         out.mkdir(exist_ok=True)
         fmt = "zip" if os.name == "nt" else "gztar"
         archive = shutil.make_archive(str(out / name), fmt, folder.parent, folder.name)
         unpacked = Path(temp) / "test"
         shutil.unpack_archive(archive, unpacked)
-        check(unpacked / folder.name / ("SessionPlanner.exe" if os.name == "nt" else "SessionPlanner"))
+        check(unpacked / folder.name / executable)
         print("Verified", archive)
 
 
