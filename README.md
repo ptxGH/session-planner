@@ -46,3 +46,14 @@ Word, колонки и сложная вёрстка могут потребо�
 отобразится как 2026–2027. Чтобы перенести январскую сессию 2026 года
 в 2025–2026, добавьте этот учебный год и выберите его через «Изменить
 сессию». В целевом году должен быть свободный сессионный период.
+
+Язык интерфейса (Русский / English) выбирается в верхней панели.
+Настройка сохраняется вместе с планом и переносится с папкой data.
+
+## English quick start
+
+Run Start.bat on Windows, Start.command on macOS, or sh start.sh on Linux.
+Python 3.9+ and a modern browser are required. Select English in the language
+menu in the header. Add an academic year, an exam session and a course, then
+enter tickets or import them from a PDF or DOCX. The plan and your language
+preference are saved in the data folder beside the application.

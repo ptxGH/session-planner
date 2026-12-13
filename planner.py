@@ -44,7 +44,7 @@ def extract(raw, kind):
     lines = [line.strip() for line in lines if line.strip()]
     if not lines:
         raise ValueError("Текст не найден. Для скана сначала выполните распознавание текста (OCR).")
-    header = re.compile(r"^(?:экзаменационный\s+)?билет\s*(?:№|#)?\s*\d+\b", re.I)
+    header = re.compile(r"^(?:экзаменационный\s+)?(?:билет|(?:exam\s+)?ticket)\s*(?:№|#)?\s*\d+\b", re.I)
     numbered = re.compile(r"^\d{1,4}[.)]\s+")
     marker = header if any(header.match(x) for x in lines) else numbered
     tickets = []
@@ -75,6 +75,7 @@ def validate(state):
         uid = obj["id"]
         require(isinstance(uid, str) and bool(re.fullmatch(r"[a-zA-Z0-9-]{1,80}", uid)) and uid not in ids)
         ids.add(uid)
+    require(state.get("language", "ru") in ("ru", "en"))
     years = {}
     require(isinstance(state["years"], list) and isinstance(state["sessions"], list))
     for y in state["years"]:
